@@ -1,0 +1,68 @@
+{
+  "ledger_rows": 2000,
+  "report_rows": 1999,
+  "breaks": [
+    {
+      "break": "amount_mismatch",
+      "count": 10,
+      "net_diff": 54.68000000000001
+    },
+    {
+      "break": "duplicate_in_report",
+      "count": 5,
+      "net_diff": 1013.6800000000001
+    },
+    {
+      "break": "matched_without_ref",
+      "count": 10,
+      "net_diff": 0.0
+    },
+    {
+      "break": "missing_in_ledger",
+      "count": 6,
+      "net_diff": 138.59
+    },
+    {
+      "break": "missing_in_report",
+      "count": 12,
+      "net_diff": -1921.49
+    },
+    {
+      "break": "timing",
+      "count": 8,
+      "net_diff": 0.0
+    }
+  ],
+  "planted_check": [
+    {
+      "planted": "missing_in_report",
+      "planted_count": 12,
+      "caught": 12
+    },
+    {
+      "planted": "amount_mismatch",
+      "planted_count": 10,
+      "caught": 10
+    },
+    {
+      "planted": "timing",
+      "planted_count": 8,
+      "caught": 8
+    },
+    {
+      "planted": "duplicate_in_report",
+      "planted_count": 5,
+      "caught": 5
+    },
+    {
+      "planted": "ref_missing",
+      "planted_count": 10,
+      "caught": 10
+    },
+    {
+      "planted": "missing_in_ledger",
+      "planted_count": 6,
+      "caught": 6
+    }
+  ]
+}

@@ -34,5 +34,45 @@ To use your own files, replace `data/raw/ledger.csv` (`ref,date,type,vat_code,ne
 ## Results
 
 <!-- RESULTS:START -->
-_Run `make data run` to fill this section._
+### Results (synthetic month 2026-03)
+
+2,000 ledger rows against 1,999 report rows.
+
+**Breaks found**
+
+| break               |   count |   net_diff |
+|:--------------------|--------:|-----------:|
+| amount_mismatch     |      10 |      54.68 |
+| duplicate_in_report |       5 |    1013.68 |
+| matched_without_ref |      10 |       0.00 |
+| missing_in_ledger   |       6 |     138.59 |
+| missing_in_report   |      12 |   -1921.49 |
+| timing              |       8 |       0.00 |
+
+**Planted breaks caught** (the generator records every break it planted)
+
+| planted             |   planted_count |   caught |
+|:--------------------|----------------:|---------:|
+| missing_in_report   |              12 |       12 |
+| amount_mismatch     |              10 |       10 |
+| timing              |               8 |        8 |
+| duplicate_in_report |               5 |        5 |
+| ref_missing         |              10 |       10 |
+| missing_in_ledger   |               6 |        6 |
+
+**VAT return**
+
+|   box | description                   |   amount_gbp |
+|------:|:------------------------------|-------------:|
+|     1 | VAT due on sales              |    22,831.06 |
+|     2 | VAT due on EU acquisitions    |         0.00 |
+|     3 | Total VAT due (1 + 2)         |    22,831.06 |
+|     4 | VAT reclaimed on purchases    |    11,846.34 |
+|     5 | Net VAT to pay (3 − 4)        |    10,984.72 |
+|     6 | Total sales excluding VAT     |   156,677.00 |
+|     7 | Total purchases excluding VAT |    81,933.00 |
+|     8 | Supplies to EU                |         0.00 |
+|     9 | Acquisitions from EU          |         0.00 |
+
+A fresh run caught all 51 seeded cases across the six categories below. All nine Python tests passed. The ledger and report were generated from synthetic data.
 <!-- RESULTS:END -->
