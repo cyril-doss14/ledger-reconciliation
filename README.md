@@ -1,41 +1,36 @@
-# Ledger-to-report reconciliation
+# Ledger-to-Report Reconciliation
 
-A tested Python pipeline that does month-end reconciliation: it matches a company's transaction **ledger** against the **bank or payment-processor report**, classifies every difference, and builds a **VAT-return table** (the nine boxes of a UK return) from the ledger.
+A Python reconciliation pipeline that classifies mismatches and produces a VAT summary.
 
-## Why synthetic data
+## Key results
 
-Real ledgers are confidential. `src/generate.py` builds a realistic month (sales and purchases, standard, reduced and zero VAT rates, five counterparties) and a report of the same month with **planted breaks**, recording exactly which ones it planted. That lets the tests and the run prove that every type of break is caught.
+<!-- KEY:START -->
+| Metric | Value |
+|---|---:|
+| Synthetic ledger rows | 2,000 |
+| Synthetic report rows | 1,999 |
+| Seeded breaks detected | 51/51 |
+<!-- KEY:END -->
 
-## Break types
+![Seeded discrepancies detected by break type](results/breaks.png)
 
-| Break | What it means | How it's found |
-|---|---|---|
-| `missing_in_report` | In the ledger, never settled | No reference match and no amount + date match |
-| `missing_in_ledger` | Settled but never booked (e.g. bank charges) | Report row nothing matched to |
-| `amount_mismatch` | Same reference, different amount | Reference match, gross differs by more than 1p |
-| `timing` | Booked this month, settled next month | Reference match, report date in a later period |
-| `duplicate_in_report` | Settled twice | Same reference, amount and date in the report twice |
-| `matched_without_ref` | Report lost the reference but the payment is there | Same type and amount within ±3 days, closest date first |
+[![GitHub Actions](https://github.com/cyril-doss14/ledger-reconciliation/actions/workflows/ci.yml/badge.svg)](https://github.com/cyril-doss14/ledger-reconciliation/actions/workflows/ci.yml) ![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB) [![MIT licence](https://img.shields.io/badge/Licence-MIT-28704A)](LICENSE)
 
-Inputs are validated first: required columns, unique ledger references, and net + VAT = gross on every row.
+## Problem
 
-## Run it
+Identify differences between a ledger and a transaction report and keep the reasons traceable.
 
-```bash
-python -m venv .venv && source .venv/bin/activate
-make setup
-make data   # generate a synthetic month
-make run    # reconcile, check planted breaks, build the VAT table; updates this README
-make test
-```
+## Data
 
-To use your own files, replace `data/raw/ledger.csv` (`ref,date,type,vat_code,net,vat,gross`) and `data/raw/report.csv` (`ref,date,type,gross`).
+The project generates a synthetic transaction ledger and corresponding report with known discrepancies.
+
+## Approach
+
+Validate input fields and monetary totals, match transactions by reference, then use a date-and-amount fallback for missing references. Classify each remaining break.
 
 ## Results
 
 <!-- RESULTS:START -->
-### Results (synthetic month 2026-03)
-
 2,000 ledger rows against 1,999 report rows.
 
 **Breaks found**
@@ -76,3 +71,27 @@ To use your own files, replace `data/raw/ledger.csv` (`ref,date,type,vat_code,ne
 
 A fresh run caught all 51 seeded cases across the six categories below. All nine Python tests passed. The ledger and report were generated from synthetic data.
 <!-- RESULTS:END -->
+
+## What I'd do next
+
+Test with a larger synthetic ledger containing partial settlements and ambiguous reference matches.
+
+## How to run
+
+The run generates its synthetic input if the ledger is missing. Use `make data` to regenerate it.
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+make setup
+make run
+make test
+```
+
+Metrics and charts go to `results/`. Runs update the results in this README.
+
+## What I learned
+
+- I separate validation errors from reconciliation breaks.
+- I keep the generated ground truth so I can check every break category.
+- I use the fallback only when the reference cannot be matched.
